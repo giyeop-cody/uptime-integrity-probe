@@ -2,7 +2,8 @@ name: Scheduled Integrity Probe
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # GitHub Actions cron scheduler dispatches */15 much more reliably than */10
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:

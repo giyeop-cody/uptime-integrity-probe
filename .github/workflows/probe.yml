@@ -1,0 +1,28 @@
+name: Scheduled Integrity Probe
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run zero-leak probe
+        env:
+          PRIVATE_REPO: ${{ secrets.PRIVATE_REPO }}
+          GH_READ_PAT: ${{ secrets.GH_READ_PAT }}
+          TARGET_SERVER_URL: ${{ secrets.TARGET_SERVER_URL }}
+          WATCHDOG_KEY: ${{ secrets.WATCHDOG_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 probe.py
